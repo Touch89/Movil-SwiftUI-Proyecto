@@ -1,57 +1,50 @@
 import SwiftUI
 
+enum AuthRoute: Hashable {
+    case register
+    case forgotPassword
+}
+
 struct LoginScreen: View {
     private enum Field {
-        case username
+        case email
         case password
     }
 
-    let onLogin: () -> Void
+    @Environment(SessionStore.self) private var session
 
-    @State private var username = ""
+    @State private var email = ""
     @State private var password = ""
-    @State private var showsError = false
+    @State private var errorMessage: String?
+    @State private var isLoading = false
     @FocusState private var focusedField: Field?
 
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
-                AppLogo(size: 88)
-                    .padding(.bottom, 24)
-
-                Text("Inicia sesión")
-                    .font(.system(size: 30, weight: .bold))
-                    .tracking(-1.1)
-                    .foregroundStyle(Theme.textPrimary)
-
-                Text("Entra para explorar el catálogo")
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(Theme.textSecondary)
-                    .padding(.top, 8)
-                    .padding(.bottom, 30)
+                AuthHeader(title: "Inicia sesión", subtitle: "Entra para explorar el catálogo")
 
                 VStack(spacing: 10) {
-                    TextField("Usuario", text: $username)
+                    TextField("Correo electrónico", text: $email)
                         .textContentType(.username)
+                        .keyboardType(.emailAddress)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .submitLabel(.next)
-                        .focused($focusedField, equals: .username)
+                        .focused($focusedField, equals: .email)
                         .onSubmit { focusedField = .password }
-                        .loginFieldStyle()
+                        .authFieldStyle()
 
                     SecureField("Contraseña", text: $password)
                         .textContentType(.password)
                         .submitLabel(.go)
                         .focused($focusedField, equals: .password)
                         .onSubmit(logIn)
-                        .loginFieldStyle()
+                        .authFieldStyle()
                 }
 
-                if showsError {
-                    Text("Usuario o contraseña incorrectos.")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(Color(hex: 0xFF8A7A))
+                if let errorMessage {
+                    FormError(message: errorMessage)
                         .padding(.top, 12)
                 }
 
@@ -59,42 +52,70 @@ struct LoginScreen: View {
                     title: "Entrar",
                     systemImage: "arrow.right",
                     isFullWidth: true,
+                    isLoading: isLoading,
                     action: logIn
                 )
                 .padding(.top, 20)
+
+                NavigationLink(value: AuthRoute.forgotPassword) {
+                    TextLinkLabel(text: "¿Olvidaste tu contraseña?")
+                }
+                .padding(.top, 8)
+
+                NavigationLink(value: AuthRoute.register) {
+                    TextLinkLabel(text: "Crear cuenta")
+                }
+
+                Button {
+                    session.enterGuest()
+                } label: {
+                    Text("Entrar como invitado")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Theme.textSecondary)
+                        .frame(minHeight: 44)
+                }
+                .buttonStyle(.plain)
             }
             .padding(.horizontal, 22)
-            .padding(.top, 72)
+            .padding(.top, 56)
             .padding(.bottom, 32)
         }
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)
         .background(AppBackground())
+        .toolbar(.hidden, for: .navigationBar)
     }
 
     private func logIn() {
-        if AuthService.isValid(username: username, password: password) {
-            showsError = false
-            focusedField = nil
-            onLogin()
-        } else {
-            showsError = true
+        guard !isLoading else { return }
+        focusedField = nil
+
+        // Acceso de demostración: no pasa por Firebase.
+        if AuthService.isGuestCredentials(email, password) {
+            session.enterGuest()
+            return
         }
-    }
-}
 
-private extension View {
-    func loginFieldStyle() -> some View {
-        let shape = RoundedRectangle(cornerRadius: 13)
+        let trimmed = email.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let error = FormValidator.emailError(trimmed) {
+            errorMessage = error
+            return
+        }
+        if password.isEmpty {
+            errorMessage = "Escribe tu contraseña."
+            return
+        }
 
-        return self
-            .font(.system(size: 15, weight: .medium))
-            .foregroundStyle(Theme.textPrimary)
-            .padding(.horizontal, 15)
-            .frame(minHeight: 50)
-            .background(Color(hex: 0x13181F, opacity: 0.85), in: shape)
-            .overlay {
-                shape.strokeBorder(Color(hex: 0x7E9BB6, opacity: 0.18), lineWidth: 1)
+        errorMessage = nil
+        isLoading = true
+        Task {
+            defer { isLoading = false }
+            do {
+                try await AuthService.signIn(email: trimmed, password: password)
+                // SessionStore reacciona al cambio de sesión y RootView navega solo.
+            } catch {
+                errorMessage = AuthErrorMapper.message(for: error)
             }
+        }
     }
 }

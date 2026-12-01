@@ -4,6 +4,8 @@ struct CategoriesScreen: View {
     let game: Game
 
     @Environment(CatalogStore.self) private var store
+    @Environment(SessionStore.self) private var session
+    @Environment(FavoritesStore.self) private var favorites
     @State private var state: RequestState<[GameCategory]> = .loading
     @State private var retryCount = 0
 
@@ -21,6 +23,23 @@ struct CategoriesScreen: View {
         .background(AppBackground())
         .navigationTitle("Categorías")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                let isFavorite = favorites.isFavorite(game.id)
+                Button {
+                    Task { await favorites.toggle(game) }
+                } label: {
+                    Image(systemName: isFavorite ? "star.fill" : "star")
+                        .foregroundStyle(isFavorite ? Theme.gold : Theme.textSecondary)
+                }
+                .disabled(session.isGuest)
+                .accessibilityLabel(
+                    session.isGuest
+                        ? "Favoritos no disponible como invitado"
+                        : (isFavorite ? "Quitar de favoritos" : "Agregar a favoritos")
+                )
+            }
+        }
         // Al salir de la pantalla la tarea se cancela, así que una respuesta tardía no pisa el estado.
         .task(id: retryCount) {
             await load(ignoreCache: retryCount > 0)

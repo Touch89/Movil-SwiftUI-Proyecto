@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct GamesScreen: View {
+    @Binding var tab: MainTab
     @Environment(CatalogStore.self) private var store
 
     var body: some View {
@@ -19,7 +20,7 @@ struct GamesScreen: View {
         .scrollIndicators(.hidden)
         .background(AppBackground())
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            AppTabBar()
+            AppTabBar(selection: $tab)
         }
         .navigationTitle("Juegos")
         .toolbar(.hidden, for: .navigationBar)
@@ -169,7 +170,7 @@ private struct GameRow: View {
     }
 }
 
-private struct CoverFallback: View {
+struct CoverFallback: View {
     var body: some View {
         ZStack {
             Color(hex: 0x11151B)
@@ -211,7 +212,7 @@ private struct GamesLoadingList: View {
     }
 }
 
-private extension View {
+extension View {
     func gameCardStyle() -> some View {
         let shape = RoundedRectangle(cornerRadius: 17)
 
