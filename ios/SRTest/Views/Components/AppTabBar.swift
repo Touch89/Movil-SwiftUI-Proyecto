@@ -12,13 +12,13 @@ struct AppTabBar: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            TabBarItem(title: "Inicio", systemImage: "house", isActive: selection == .home) {
+            TabBarItem(title: "Inicio", systemImage: "house", id: "tab-home", isActive: selection == .home) {
                 selection = .home
             }
-            TabBarItem(title: "Juegos", systemImage: "gamecontroller", isActive: selection == .games) {
+            TabBarItem(title: "Juegos", systemImage: "gamecontroller", id: "tab-games", isActive: selection == .games) {
                 selection = .games
             }
-            TabBarItem(title: "Perfil", systemImage: "person", isActive: selection == .profile) {
+            TabBarItem(title: "Perfil", systemImage: "person", id: "tab-profile", isActive: selection == .profile) {
                 selection = .profile
             }
         }
@@ -41,6 +41,7 @@ struct AppTabBar: View {
 private struct TabBarItem: View {
     let title: LocalizedStringKey
     let systemImage: String
+    let id: String
     let isActive: Bool
     let action: () -> Void
 
@@ -65,6 +66,8 @@ private struct TabBarItem: View {
             .frame(maxWidth: .infinity)
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(title)
+        .accessibilityIdentifier(id)
         .accessibilityAddTraits(isActive ? .isSelected : [])
     }
 }

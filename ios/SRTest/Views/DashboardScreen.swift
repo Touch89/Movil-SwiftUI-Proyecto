@@ -34,6 +34,7 @@ struct DashboardScreen: View {
                         QuickAccessRow(title: "Mis favoritos", systemImage: "star")
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("quick-favorites")
 
                     Button {
                         tab = .games

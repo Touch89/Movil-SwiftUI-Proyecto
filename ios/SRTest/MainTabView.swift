@@ -6,24 +6,22 @@ struct MainTabView: View {
     @State private var tab: MainTab = .home
 
     var body: some View {
-        // Ambas pilas viven a la vez para conservar su navegación al cambiar de pestaña.
-        ZStack {
+        // TabView nativo: conserva la navegación de cada pestaña y solo expone la activa a VoiceOver.
+        // Su barra se oculta porque la app dibuja la suya (`AppTabBar`) solo en las pantallas raíz.
+        TabView(selection: $tab) {
             HomeTab(tab: $tab)
-                .opacity(tab == .home ? 1 : 0)
-                .allowsHitTesting(tab == .home)
-                .accessibilityHidden(tab != .home)
+                .toolbar(.hidden, for: .tabBar)
+                .tag(MainTab.home)
 
             ContentView(tab: $tab)
-                .opacity(tab == .games ? 1 : 0)
-                .allowsHitTesting(tab == .games)
-                .accessibilityHidden(tab != .games)
+                .toolbar(.hidden, for: .tabBar)
+                .tag(MainTab.games)
 
             NavigationStack {
                 ProfileScreen(tab: $tab)
             }
-            .opacity(tab == .profile ? 1 : 0)
-            .allowsHitTesting(tab == .profile)
-            .accessibilityHidden(tab != .profile)
+            .toolbar(.hidden, for: .tabBar)
+            .tag(MainTab.profile)
         }
         // Carga única aquí: el Dashboard y el catálogo comparten los datos.
         .task { await catalog.loadGames() }

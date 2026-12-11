@@ -70,6 +70,7 @@ struct CategoriesScreen: View {
                         }
                         .buttonStyle(.plain)
                         .accessibilityHint("Abre el ranking")
+                        .accessibilityIdentifier("category-row")
                     } else {
                         CategoryRow(number: index + 1, category: category)
                     }
