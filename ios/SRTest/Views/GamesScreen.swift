@@ -42,6 +42,11 @@ struct GamesScreen: View {
                     .buttonStyle(PressableCardStyle())
                     .accessibilityLabel("Ver categorías de \(game.title)")
                     .modifier(StaggeredEntry(index: index))
+
+                    if index == min(3, games.count - 1) {
+                        AdSlot(placement: "games")
+                            .padding(.vertical, 6)
+                    }
                 }
             }
         }

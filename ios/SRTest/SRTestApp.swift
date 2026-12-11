@@ -1,4 +1,5 @@
 import FirebaseCore
+import GoogleMobileAds
 import SwiftUI
 
 @main
@@ -9,6 +10,7 @@ struct SRTestApp: App {
 
     init() {
         FirebaseApp.configure()
+        MobileAds.shared.start(completionHandler: nil)
     }
 
     var body: some Scene {

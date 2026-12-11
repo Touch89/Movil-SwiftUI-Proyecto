@@ -14,6 +14,10 @@ struct FavoritesScreen: View {
                 content
                     .padding(.horizontal, 14)
                     .padding(.top, 8)
+                    .padding(.bottom, 20)
+
+                AdSlot(placement: "favorites")
+                    .padding(.horizontal, 14)
                     .padding(.bottom, 32)
             }
         }

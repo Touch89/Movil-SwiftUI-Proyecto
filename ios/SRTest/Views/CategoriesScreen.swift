@@ -13,6 +13,8 @@ struct CategoriesScreen: View {
         ScrollView {
             VStack(spacing: 0) {
                 GameHero(game: game, categoryCount: state.value?.count)
+                AdSlot(placement: "categories")
+                    .padding(.top, 14)
                 SectionTitle()
                 content
             }

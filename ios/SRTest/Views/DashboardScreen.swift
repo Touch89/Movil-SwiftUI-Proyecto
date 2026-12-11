@@ -44,6 +44,10 @@ struct DashboardScreen: View {
                 }
                 .padding(.horizontal, 14)
 
+                AdSlot(placement: "dashboard")
+                    .padding(.horizontal, 14)
+                    .padding(.top, 24)
+
                 if let email = session.email {
                     Text(email)
                         .font(.system(size: 12, weight: .medium))
