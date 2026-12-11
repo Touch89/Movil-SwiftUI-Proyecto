@@ -48,7 +48,43 @@ struct GamesScreen: View {
                             .padding(.vertical, 6)
                     }
                 }
+
+                loadMoreFooter
             }
+        }
+    }
+
+    @ViewBuilder
+    private var loadMoreFooter: some View {
+        if store.isLoadingMore {
+            ProgressView()
+                .tint(Theme.gold)
+                .frame(maxWidth: .infinity, minHeight: 56)
+                .accessibilityLabel("Cargando más juegos")
+        } else if store.canLoadMore {
+            VStack(spacing: 8) {
+                if store.loadMoreFailed {
+                    Text("No pudimos cargar más juegos.")
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(Theme.textSecondary)
+                }
+                Button {
+                    Task { await store.loadMoreGames() }
+                } label: {
+                    Text(store.loadMoreFailed ? "Reintentar" : "Cargar más juegos")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(Theme.textPrimary)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 14))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 14)
+                                .strokeBorder(Color(hex: 0x7E9BB6, opacity: 0.22), lineWidth: 1)
+                        }
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("load-more-games")
+            }
+            .padding(.top, 6)
         }
     }
 
@@ -82,7 +118,7 @@ private struct AppHeader: View {
                     .tracking(-1.6)
                     .foregroundStyle(Theme.textPrimary)
 
-                Text(count > 0 ? "\(count) títulos recientes" : "Explora el catálogo")
+                Text(count > 0 ? "\(count) títulos cargados" : "Explora el catálogo")
                     .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(Color(hex: 0x7F8793))
                     .padding(.top, 9)

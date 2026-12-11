@@ -5,17 +5,42 @@ import Observation
 final class CatalogStore {
     private(set) var games: RequestState<[Game]> = .loading
 
+    private(set) var isLoadingMore = false
+    private(set) var loadMoreFailed = false
+    /// Falso cuando la API devolvió una página incompleta: ya no hay más juegos.
+    private(set) var canLoadMore = true
+
     @ObservationIgnored private var categoryCache: [Game.ID: [GameCategory]] = [:]
     @ObservationIgnored private var leaderboardCache: [String: [LeaderboardEntry]] = [:]
     private let api = SpeedrunAPI()
 
     func loadGames() async {
         games = .loading
+        loadMoreFailed = false
         do {
-            games = .success(try await api.recentGames())
+            let page = try await api.recentGames()
+            canLoadMore = page.count >= SpeedrunAPI.pageSize
+            games = .success(page)
         } catch {
             guard !Task.isCancelled else { return }
             games = .failure(message: SpeedrunAPI.message(for: error))
+        }
+    }
+
+    func loadMoreGames() async {
+        guard case .success(let current) = games, canLoadMore, !isLoadingMore else { return }
+        isLoadingMore = true
+        loadMoreFailed = false
+        defer { isLoadingMore = false }
+        do {
+            let page = try await api.recentGames(offset: current.count)
+            let known = Set(current.map(\.id))
+            let fresh = page.filter { !known.contains($0.id) }
+            canLoadMore = page.count >= SpeedrunAPI.pageSize && !fresh.isEmpty
+            games = .success(current + fresh)
+        } catch {
+            guard !Task.isCancelled else { return }
+            loadMoreFailed = true
         }
     }
 

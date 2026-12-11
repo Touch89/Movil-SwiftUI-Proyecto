@@ -20,13 +20,18 @@ struct SpeedrunAPI {
         return URLSession(configuration: configuration)
     }()
 
-    func recentGames() async throws -> [Game] {
+    static let pageSize = 20
+
+    /// Una página de juegos ordenados del más reciente al más antiguo.
+    /// `offset` es la cantidad de juegos ya cargados.
+    func recentGames(offset: Int = 0) async throws -> [Game] {
         let url = Self.baseURL
             .appending(path: "games")
             .appending(queryItems: [
                 URLQueryItem(name: "orderby", value: "released"),
                 URLQueryItem(name: "direction", value: "desc"),
-                URLQueryItem(name: "max", value: "20"),
+                URLQueryItem(name: "max", value: String(Self.pageSize)),
+                URLQueryItem(name: "offset", value: String(offset)),
             ])
         let games: [Game] = try await getJSON(url)
         return games.sorted { ($0.released ?? 0) > ($1.released ?? 0) }

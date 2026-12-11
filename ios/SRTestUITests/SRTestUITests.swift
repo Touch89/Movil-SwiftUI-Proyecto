@@ -43,6 +43,29 @@ final class SRTestUITests: XCTestCase {
 
     // MARK: - Perfil (invitado)
 
+    func testGamesListLoadsMoreOnDemand() throws {
+        enterAsGuest()
+        app.buttons["tab-games"].tap()
+        let rows = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Ver categorías de'"))
+        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 20), "No cargó la lista de juegos")
+
+        let more = app.buttons["load-more-games"]
+        var swipes = 0
+        while !more.isHittable && swipes < 40 {
+            app.swipeUp(velocity: .fast)
+            swipes += 1
+        }
+        XCTAssertTrue(more.isHittable, "No apareció el botón de cargar más")
+        let before = rows.count
+        XCTAssertGreaterThanOrEqual(before, 15)
+        more.tap()
+
+        let grew = NSPredicate { _, _ in rows.count > before }
+        let expectation = XCTNSPredicateExpectation(predicate: grew, object: nil)
+        XCTAssertEqual(XCTWaiter().wait(for: [expectation], timeout: 15), .completed,
+                       "La segunda página no se añadió (antes: \(before))")
+    }
+
     func testGuestProfileOffersAccountCreation() throws {
         enterAsGuest()
         app.buttons["tab-profile"].tap()
