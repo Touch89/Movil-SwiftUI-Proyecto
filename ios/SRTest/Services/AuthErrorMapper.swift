@@ -26,6 +26,13 @@ enum AuthErrorMapper {
         }
     }
 
+    static func isWrongCredential(_ error: Error) -> Bool {
+        let nsError = error as NSError
+        guard nsError.domain == AuthErrorDomain else { return false }
+        return nsError.code == AuthErrorCode.wrongPassword.rawValue
+            || nsError.code == AuthErrorCode.invalidCredential.rawValue
+    }
+
     static func isNetworkError(_ error: Error) -> Bool {
         let nsError = error as NSError
         return nsError.domain == AuthErrorDomain && nsError.code == AuthErrorCode.networkError.rawValue

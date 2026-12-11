@@ -17,6 +17,13 @@ struct MainTabView: View {
                 .opacity(tab == .games ? 1 : 0)
                 .allowsHitTesting(tab == .games)
                 .accessibilityHidden(tab != .games)
+
+            NavigationStack {
+                ProfileScreen(tab: $tab)
+            }
+            .opacity(tab == .profile ? 1 : 0)
+            .allowsHitTesting(tab == .profile)
+            .accessibilityHidden(tab != .profile)
         }
         // Carga única aquí: el Dashboard y el catálogo comparten los datos.
         .task { await catalog.loadGames() }

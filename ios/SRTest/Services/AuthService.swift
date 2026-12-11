@@ -40,6 +40,18 @@ enum AuthService {
         ])
     }
 
+    static func updateName(uid: String, name: String) async throws {
+        try await Firestore.firestore().collection("users").document(uid).updateData(["name": name])
+    }
+
+    /// Reautentica con la contraseña actual antes de cambiarla (Firebase lo exige para operaciones sensibles).
+    static func changePassword(email: String, current: String, new: String) async throws {
+        guard let user = Auth.auth().currentUser else { throw URLError(.userAuthenticationRequired) }
+        let credential = EmailAuthProvider.credential(withEmail: email, password: current)
+        try await user.reauthenticate(with: credential)
+        try await user.updatePassword(to: new)
+    }
+
     static func fetchProfile(uid: String) async throws -> UserProfile? {
         let snapshot = try await Firestore.firestore().collection("users").document(uid).getDocument()
         guard let data = snapshot.data(), let name = data["name"] as? String else { return nil }

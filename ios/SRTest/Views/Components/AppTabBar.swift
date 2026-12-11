@@ -3,6 +3,7 @@ import SwiftUI
 enum MainTab: Hashable {
     case home
     case games
+    case profile
 }
 
 /// Barra propia y no un `TabView`: debe aparecer solo en las pantallas raíz y no en las que se apilan.
@@ -16,6 +17,9 @@ struct AppTabBar: View {
             }
             TabBarItem(title: "Juegos", systemImage: "gamecontroller", isActive: selection == .games) {
                 selection = .games
+            }
+            TabBarItem(title: "Perfil", systemImage: "person", isActive: selection == .profile) {
+                selection = .profile
             }
         }
         .padding(.horizontal, 20)

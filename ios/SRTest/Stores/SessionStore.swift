@@ -56,6 +56,18 @@ final class SessionStore {
         try? AuthService.signOut()
     }
 
+    func updateName(_ name: String) async throws {
+        guard case .signedIn(var profile) = state else { return }
+        try await AuthService.updateName(uid: profile.uid, name: name)
+        profile.name = name
+        state = .signedIn(profile)
+    }
+
+    var memberSince: Date? {
+        if case .signedIn(let profile) = state { return profile.createdAt }
+        return nil
+    }
+
     /// Relee el perfil del usuario actual (tras registrarse o completar el perfil).
     func refreshProfile() async {
         await handle(Auth.auth().currentUser)
