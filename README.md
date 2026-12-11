@@ -1,6 +1,6 @@
 # SRTest — Explorador de speedruns
 
-**Equipo:** `[PENDIENTE: nombre del equipo]`
+**Equipo:** SpeedRun
 **Integrantes:**
 - Emilio Campos Daguer
 - Dulmy Anahi Tamayo Briceño
