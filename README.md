@@ -1,7 +1,11 @@
 # SRTest — Explorador de speedruns
 
 **Equipo:** `[PENDIENTE: nombre del equipo]`
-**Integrantes:** `[PENDIENTE: nombres]`
+**Integrantes:**
+- Emilio Campos Daguer
+- Dulmy Anahi Tamayo Briceño
+- Anderson Guillermo Piña
+
 
 App iOS nativa (Swift + SwiftUI) para explorar los juegos recientes de [speedrun.com](https://www.speedrun.com), ver el **ranking** de cada categoría, guardar **favoritos** y administrar el perfil. Incluye registro e inicio de sesión reales con Firebase y publicidad con Google AdMob (anuncios de prueba).
 
@@ -24,10 +28,10 @@ No hace falta configurar nada más: `ios/SRTest/GoogleService-Info.plist` ya est
 
 | | |
 |---|---|
-| **Cuenta de prueba** | Correo: `[PENDIENTE]` · Contraseña: `[PENDIENTE]` |
+| **Con cuenta propia** | Pulsa **Crear cuenta** en la pantalla de inicio y regístrate con cualquier correo y una contraseña de 6 caracteres o más. No hace falta verificar el correo; entra directo a la app con perfil, favoritos y todo lo demás. |
 | **Sin cuenta** | Botón **Entrar como invitado** (o usuario `admin` / contraseña `123`): ve el catálogo y el ranking, pero no puede guardar favoritos ni editar perfil. |
 
-La cuenta de prueba es desechable y solo da acceso a esta app. También se puede crear una cuenta nueva desde **Crear cuenta**.
+Las cuentas que se creen solo dan acceso a esta app y a sus propios datos (las reglas de Firestore limitan cada usuario a su documento).
 
 ## Pantallas y funcionalidades
 
