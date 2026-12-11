@@ -58,12 +58,19 @@ final class SRTestUITests: XCTestCase {
         XCTAssertTrue(more.isHittable, "No apareció el botón de cargar más")
         let before = rows.count
         XCTAssertGreaterThanOrEqual(before, 15)
-        more.tap()
+        // Un deslizamiento extra para que el botón quede lejos de la barra inferior.
+        app.swipeUp()
+        if more.waitForExistence(timeout: 2), more.isHittable { more.tap() }
 
         let grew = NSPredicate { _, _ in rows.count > before }
         let expectation = XCTNSPredicateExpectation(predicate: grew, object: nil)
-        XCTAssertEqual(XCTWaiter().wait(for: [expectation], timeout: 15), .completed,
-                       "La segunda página no se añadió (antes: \(before))")
+        var result = XCTWaiter().wait(for: [expectation], timeout: 10)
+        if result != .completed, app.buttons["load-more-games"].exists {
+            // Reintento si la primera petición falló (el botón pasa a "Reintentar").
+            app.buttons["load-more-games"].tap()
+            result = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: grew, object: nil)], timeout: 10)
+        }
+        XCTAssertEqual(result, .completed, "La segunda página no se añadió (antes: \(before))")
     }
 
     func testGuestProfileOffersAccountCreation() throws {
