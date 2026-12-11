@@ -20,13 +20,18 @@ struct SpeedrunAPI {
         return URLSession(configuration: configuration)
     }()
 
-    func recentGames() async throws -> [Game] {
+    static let pageSize = 20
+
+    /// Una página de juegos ordenados del más reciente al más antiguo.
+    /// `offset` es la cantidad de juegos ya cargados.
+    func recentGames(offset: Int = 0) async throws -> [Game] {
         let url = Self.baseURL
             .appending(path: "games")
             .appending(queryItems: [
                 URLQueryItem(name: "orderby", value: "released"),
                 URLQueryItem(name: "direction", value: "desc"),
-                URLQueryItem(name: "max", value: "20"),
+                URLQueryItem(name: "max", value: String(Self.pageSize)),
+                URLQueryItem(name: "offset", value: String(offset)),
             ])
         let games: [Game] = try await getJSON(url)
         return games.sorted { ($0.released ?? 0) > ($1.released ?? 0) }
@@ -34,6 +39,17 @@ struct SpeedrunAPI {
 
     func categories(gameID: String) async throws -> [GameCategory] {
         try await getJSON(Self.baseURL.appending(path: "games/\(gameID)/categories"))
+    }
+
+    func leaderboard(gameID: String, categoryID: String) async throws -> [LeaderboardEntry] {
+        let url = Self.baseURL
+            .appending(path: "leaderboards/\(gameID)/category/\(categoryID)")
+            .appending(queryItems: [
+                URLQueryItem(name: "top", value: "10"),
+                URLQueryItem(name: "embed", value: "players"),
+            ])
+        let payload: LeaderboardPayload = try await getJSON(url)
+        return payload.entries
     }
 
     static func message(for error: Error) -> String {

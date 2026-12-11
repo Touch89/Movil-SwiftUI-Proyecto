@@ -4,6 +4,8 @@ struct CategoriesScreen: View {
     let game: Game
 
     @Environment(CatalogStore.self) private var store
+    @Environment(SessionStore.self) private var session
+    @Environment(FavoritesStore.self) private var favorites
     @State private var state: RequestState<[GameCategory]> = .loading
     @State private var retryCount = 0
 
@@ -11,6 +13,8 @@ struct CategoriesScreen: View {
         ScrollView {
             VStack(spacing: 0) {
                 GameHero(game: game, categoryCount: state.value?.count)
+                AdSlot(placement: "categories")
+                    .padding(.top, 14)
                 SectionTitle()
                 content
             }
@@ -21,6 +25,23 @@ struct CategoriesScreen: View {
         .background(AppBackground())
         .navigationTitle("Categorías")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                let isFavorite = favorites.isFavorite(game.id)
+                Button {
+                    Task { await favorites.toggle(game) }
+                } label: {
+                    Image(systemName: isFavorite ? "star.fill" : "star")
+                        .foregroundStyle(isFavorite ? Theme.gold : Theme.textSecondary)
+                }
+                .disabled(session.isGuest)
+                .accessibilityLabel(
+                    session.isGuest
+                        ? "Favoritos no disponible como invitado"
+                        : (isFavorite ? "Quitar de favoritos" : "Agregar a favoritos")
+                )
+            }
+        }
         // Al salir de la pantalla la tarea se cancela, así que una respuesta tardía no pisa el estado.
         .task(id: retryCount) {
             await load(ignoreCache: retryCount > 0)
@@ -43,7 +64,16 @@ struct CategoriesScreen: View {
         case .success(let categories):
             VStack(spacing: 8) {
                 ForEach(Array(categories.enumerated()), id: \.element.id) { index, category in
-                    CategoryRow(number: index + 1, category: category)
+                    if category.hasLeaderboard {
+                        NavigationLink(value: LeaderboardTarget(game: game, category: category)) {
+                            CategoryRow(number: index + 1, category: category)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint("Abre el ranking")
+                        .accessibilityIdentifier("category-row")
+                    } else {
+                        CategoryRow(number: index + 1, category: category)
+                    }
                 }
             }
         }
@@ -179,6 +209,11 @@ private struct CategoryRow: View {
     let number: Int
     let category: GameCategory
 
+    private var subtitle: String {
+        if !category.hasLeaderboard { return "Por niveles" }
+        return category.isMiscellaneous ? "Categoría miscelánea" : "Categoría principal"
+    }
+
     var body: some View {
         HStack(spacing: 0) {
             Text(String(format: "%02d", number))
@@ -194,7 +229,7 @@ private struct CategoryRow: View {
                     .lineLimit(1)
                     .foregroundStyle(Theme.textPrimary)
 
-                Text(category.isMiscellaneous ? "Categoría miscelánea" : "Categoría principal")
+                Text(subtitle)
                     .font(.system(size: 10, weight: .medium))
                     .foregroundStyle(Color(hex: 0x737D89))
             }
@@ -203,6 +238,13 @@ private struct CategoryRow: View {
             if category.isMiscellaneous {
                 Badge(text: "MISC")
                     .padding(.leading, 8)
+            }
+
+            if category.hasLeaderboard {
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(Color(hex: 0x69737F))
+                    .padding(.leading, 10)
             }
         }
         .categoryRowStyle()

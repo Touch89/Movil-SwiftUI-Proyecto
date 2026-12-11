@@ -1,24 +1,18 @@
 import SwiftUI
 
+/// Pestaña "Juegos": catálogo y categorías.
 struct ContentView: View {
-    @Environment(CatalogStore.self) private var store
+    @Binding var tab: MainTab
 
     var body: some View {
         NavigationStack {
-            GamesScreen()
+            GamesScreen(tab: $tab)
                 .navigationDestination(for: Game.self) { game in
                     CategoriesScreen(game: game)
                 }
-        }
-        // Va fuera del stack: dentro, se repetiría cada vez que se vuelve a la lista.
-        .task {
-            await store.loadGames()
+                .navigationDestination(for: LeaderboardTarget.self) { target in
+                    LeaderboardScreen(target: target)
+                }
         }
     }
-}
-
-#Preview {
-    ContentView()
-        .environment(CatalogStore())
-        .preferredColorScheme(.dark)
 }

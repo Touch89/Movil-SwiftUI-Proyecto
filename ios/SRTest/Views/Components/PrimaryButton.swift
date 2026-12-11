@@ -4,6 +4,7 @@ struct PrimaryButton: View {
     let title: LocalizedStringKey
     let systemImage: String
     var isFullWidth = false
+    var isLoading = false
     let action: () -> Void
 
     var body: some View {
@@ -11,8 +12,13 @@ struct PrimaryButton: View {
 
         Button(action: action) {
             HStack(spacing: 8) {
-                Image(systemName: systemImage)
-                    .font(.system(size: 14, weight: .semibold))
+                if isLoading {
+                    ProgressView()
+                        .tint(Color(hex: 0xE8F7FF))
+                } else {
+                    Image(systemName: systemImage)
+                        .font(.system(size: 14, weight: .semibold))
+                }
                 Text(title)
                     .font(.system(size: 13, weight: .bold))
             }
@@ -31,5 +37,7 @@ struct PrimaryButton: View {
             }
         }
         .buttonStyle(.plain)
+        .disabled(isLoading)
+        .opacity(isLoading ? 0.7 : 1)
     }
 }

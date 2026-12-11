@@ -1,12 +1,26 @@
 import SwiftUI
 
-/// Barra propia y no un `TabView`: Actividad y Perfil aún no existen y deben verse deshabilitadas.
+enum MainTab: Hashable {
+    case home
+    case games
+    case profile
+}
+
+/// Barra propia y no un `TabView`: debe aparecer solo en las pantallas raíz y no en las que se apilan.
 struct AppTabBar: View {
+    @Binding var selection: MainTab
+
     var body: some View {
         HStack(spacing: 0) {
-            TabBarItem(title: "Juegos", systemImage: "gamecontroller", isActive: true)
-            TabBarItem(title: "Actividad", systemImage: "waveform.path.ecg", isActive: false)
-            TabBarItem(title: "Perfil", systemImage: "person", isActive: false)
+            TabBarItem(title: "Inicio", systemImage: "house", id: "tab-home", isActive: selection == .home) {
+                selection = .home
+            }
+            TabBarItem(title: "Juegos", systemImage: "gamecontroller", id: "tab-games", isActive: selection == .games) {
+                selection = .games
+            }
+            TabBarItem(title: "Perfil", systemImage: "person", id: "tab-profile", isActive: selection == .profile) {
+                selection = .profile
+            }
         }
         .padding(.horizontal, 20)
         .padding(.top, 9)
@@ -25,16 +39,18 @@ struct AppTabBar: View {
 }
 
 private struct TabBarItem: View {
-    let title: String
+    let title: LocalizedStringKey
     let systemImage: String
+    let id: String
     let isActive: Bool
+    let action: () -> Void
 
     private var color: Color {
         isActive ? Color(hex: 0x5BC5FF) : Color(hex: 0x626B76)
     }
 
     var body: some View {
-        Button {} label: {
+        Button(action: action) {
             VStack(spacing: 4) {
                 Image(systemName: systemImage)
                     .font(.system(size: 19))
@@ -50,8 +66,8 @@ private struct TabBarItem: View {
             .frame(maxWidth: .infinity)
         }
         .buttonStyle(.plain)
-        .disabled(!isActive)
-        .accessibilityLabel(isActive ? title : "\(title), próximamente")
+        .accessibilityLabel(title)
+        .accessibilityIdentifier(id)
         .accessibilityAddTraits(isActive ? .isSelected : [])
     }
 }
