@@ -41,6 +41,9 @@ private struct HomeTab: View {
                 .navigationDestination(for: Game.self) { game in
                     CategoriesScreen(game: game)
                 }
+                .navigationDestination(for: LeaderboardTarget.self) { target in
+                    LeaderboardScreen(target: target)
+                }
         }
     }
 }

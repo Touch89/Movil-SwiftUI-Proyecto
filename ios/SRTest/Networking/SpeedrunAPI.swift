@@ -36,6 +36,17 @@ struct SpeedrunAPI {
         try await getJSON(Self.baseURL.appending(path: "games/\(gameID)/categories"))
     }
 
+    func leaderboard(gameID: String, categoryID: String) async throws -> [LeaderboardEntry] {
+        let url = Self.baseURL
+            .appending(path: "leaderboards/\(gameID)/category/\(categoryID)")
+            .appending(queryItems: [
+                URLQueryItem(name: "top", value: "10"),
+                URLQueryItem(name: "embed", value: "players"),
+            ])
+        let payload: LeaderboardPayload = try await getJSON(url)
+        return payload.entries
+    }
+
     static func message(for error: Error) -> String {
         if let urlError = error as? URLError, urlError.code == .timedOut {
             return "La consulta tardó más de 5 segundos."

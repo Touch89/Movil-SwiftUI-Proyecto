@@ -64,7 +64,15 @@ struct CategoriesScreen: View {
         case .success(let categories):
             VStack(spacing: 8) {
                 ForEach(Array(categories.enumerated()), id: \.element.id) { index, category in
-                    CategoryRow(number: index + 1, category: category)
+                    if category.hasLeaderboard {
+                        NavigationLink(value: LeaderboardTarget(game: game, category: category)) {
+                            CategoryRow(number: index + 1, category: category)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint("Abre el ranking")
+                    } else {
+                        CategoryRow(number: index + 1, category: category)
+                    }
                 }
             }
         }
@@ -200,6 +208,11 @@ private struct CategoryRow: View {
     let number: Int
     let category: GameCategory
 
+    private var subtitle: String {
+        if !category.hasLeaderboard { return "Por niveles" }
+        return category.isMiscellaneous ? "Categoría miscelánea" : "Categoría principal"
+    }
+
     var body: some View {
         HStack(spacing: 0) {
             Text(String(format: "%02d", number))
@@ -215,7 +228,7 @@ private struct CategoryRow: View {
                     .lineLimit(1)
                     .foregroundStyle(Theme.textPrimary)
 
-                Text(category.isMiscellaneous ? "Categoría miscelánea" : "Categoría principal")
+                Text(subtitle)
                     .font(.system(size: 10, weight: .medium))
                     .foregroundStyle(Color(hex: 0x737D89))
             }
@@ -224,6 +237,13 @@ private struct CategoryRow: View {
             if category.isMiscellaneous {
                 Badge(text: "MISC")
                     .padding(.leading, 8)
+            }
+
+            if category.hasLeaderboard {
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(Color(hex: 0x69737F))
+                    .padding(.leading, 10)
             }
         }
         .categoryRowStyle()
