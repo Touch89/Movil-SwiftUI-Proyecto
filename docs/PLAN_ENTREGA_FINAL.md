@@ -97,7 +97,7 @@ Ninguno va pegado a la barra inferior ni a un botón. No hay anuncios en Splash,
 - Revisión de diseño: áreas seguras, tamaños de iPhone pequeño y grande, textos largos, contraste, etiquetas de accesibilidad, consistencia de botones.
 - Revisar que ningún botón o formulario prometa algo que no hace.
 - `README.md` completo: nombre, integrantes, propósito; Xcode usado (probado con 27.2) e iOS mínimo (17); pasos para abrir y ejecutar; dependencias (Firebase 13.2.0, Google Mobile Ads, versiones fijadas en `Package.resolved`); cuenta de prueba; lista de pantallas y funcionalidades; **las cuatro pantallas con anuncios y la ruta para llegar a cada una**.
-- Quitar del repo lo que no debe ir: `DerivedData`, `xcuserdata`, `.DS_Store`, rutas absolutas (se busca `/Users/` en fuentes y proyecto).
+- Quitar del repo lo que no debe ir: `DerivedData`, `xcuserdata`, `.DS_Store`, rutas absolutas (se buscan en fuentes y proyecto).
 - **Prueba de entrega**: generar `NombreEquipo_NombreApp.zip`, descomprimirlo en una carpeta limpia, resolver paquetes, compilar con un DerivedData nuevo y ejecutar en el simulador.
 - Lista final: código completo, compilación, Swift/SwiftUI, app funcional, cuatro pantallas con anuncios, diseño consistente, README.
 
