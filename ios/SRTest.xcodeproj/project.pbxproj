@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		A20000000000000000000003 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = A20000000000000000000001 /* FirebaseAuth */; };
 		A20000000000000000000004 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = A20000000000000000000002 /* FirebaseFirestore */; };
+		A30000000000000000000002 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = A30000000000000000000001 /* GoogleMobileAds */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -30,6 +31,7 @@
 			files = (
 				A20000000000000000000003 /* FirebaseAuth in Frameworks */,
 				A20000000000000000000004 /* FirebaseFirestore in Frameworks */,
+				A30000000000000000000002 /* GoogleMobileAds in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -74,6 +76,7 @@
 			packageProductDependencies = (
 				A20000000000000000000001 /* FirebaseAuth */,
 				A20000000000000000000002 /* FirebaseFirestore */,
+				A30000000000000000000001 /* GoogleMobileAds */,
 			);
 			productName = SRTest;
 			productReference = A10000000000000000000001 /* SRTest.app */;
@@ -104,6 +107,7 @@
 			mainGroup = A10000000000000000000004;
 			packageReferences = (
 				A20000000000000000000005 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+				A30000000000000000000003 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
 			);
 			minimizedProjectReferenceProxies = 1;
 			preferredProjectObjectVersion = 77;
@@ -201,6 +205,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "SRTest-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = SRTest;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -229,6 +234,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "SRTest-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = SRTest;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -280,6 +286,14 @@
 				minimumVersion = 13.2.0;
 			};
 		};
+		A30000000000000000000003 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/googleads/swift-package-manager-google-mobile-ads";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 13.13.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -292,6 +306,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A20000000000000000000005 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseFirestore;
+		};
+		A30000000000000000000001 /* GoogleMobileAds */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A30000000000000000000003 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
+			productName = GoogleMobileAds;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
